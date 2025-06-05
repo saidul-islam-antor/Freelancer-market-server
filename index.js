@@ -30,6 +30,23 @@ async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
+        const taskCollection =client.db('task').collection('addTask')
+
+        app.post('/addTask',async(req,res)=>{
+            const newAddTask=req.body;
+            console.log(newAddTask)
+            const result =await taskCollection.insertOne(newAddTask)
+            res.send(result)
+        })
+
+
+
+
+
+
+
+
+
         // Send a ping to confirm a successful connection
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
@@ -43,7 +60,7 @@ run().catch(console.dir);
 
 
 app.get('/', (req, res) => {
-    res.send('Hello World!')
+    res.send('add task server is getting hotter')
 })
 
 app.listen(port, () => {
