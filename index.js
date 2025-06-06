@@ -32,6 +32,14 @@ async function run() {
         await client.connect();
         const taskCollection =client.db('task').collection('addTask')
 
+
+        app.get('/addTask', async(req,res)=>{
+            // const cursor = taskCollection.find();
+            // const result = await cursor.toArray()
+            const result = await taskCollection.find().toArray()
+            res.send(result)
+        })
+
         app.post('/addTask',async(req,res)=>{
             const newAddTask=req.body;
             console.log(newAddTask)
