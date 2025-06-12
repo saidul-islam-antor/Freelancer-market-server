@@ -30,10 +30,10 @@ async function run() {
     try {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
-        const taskCollection =client.db('task').collection('addTask')
+        const taskCollection = client.db('task').collection('addTask')
 
 
-        app.get('/addTask', async(req,res)=>{
+        app.get('/addTask', async (req, res) => {
             // const cursor = taskCollection.find();
             // const result = await cursor.toArray()
             const result = await taskCollection.find().toArray()
@@ -41,40 +41,67 @@ async function run() {
         })
 
 
-        app.get('/addTask/:id',async(req,res)=>{
-            const id =req.params.id;
-            const query={_id:new ObjectId(id)}
+        app.get('/addTask/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
             const result = await taskCollection.findOne(query)
             res.send(result)
         })
 
-        app.post('/addTask',async(req,res)=>{
-            const newAddTask=req.body;
+        app.post('/addTask', async (req, res) => {
+            const newAddTask = req.body;
             console.log(newAddTask)
-            const result =await taskCollection.insertOne(newAddTask)
+            const result = await taskCollection.insertOne(newAddTask)
             res.send(result)
         })
 
 
-        app.put('/addTask/:id',async(req,res)=>{
+        app.put('/addTask/:id', async (req, res) => {
             const id = req.params.id;
-            const filter ={_id: new ObjectId(id)}
-            const options={upsert:true}
-            const EditedTask=req.body;
-            const EditedDoc ={
-                $set:EditedTask   
+            const filter = { _id: new ObjectId(id) }
+            const options = { upsert: true }
+            const EditedTask = req.body;
+            const EditedDoc = {
+                $set: EditedTask
             }
-            
-            const result=await taskCollection.updateOne(filter,EditedDoc,options)
+
+            const result = await taskCollection.updateOne(filter, EditedDoc, options)
             res.send(result)
         })
 
-        app.delete('/addTask/:id',async(req,res)=>{
-            const id=req.params.id;
-            const query ={_id: new ObjectId(id)}
-            const result =await taskCollection.deleteOne(query);
+
+        app.patch('/addTask/:id',async(req,res)=>{
+            const id =req.params.id;
+            const updateTask =req.body;
+            const result =await taskCollection.updateOne(
+                {_id : new ObjectId(id)},
+                {$set : updateTask}
+            )
+            res.send(result);
+        })
+
+        app.get('/addTask/latest/taskdeadline', async (req, res) => {
+            try {
+                const result = await taskCollection
+                    .find({ deadline: { $ne: "" } })
+                    .sort({ deadline: 1 })
+                    .limit(6)
+                    .toArray()
+                res.send(result)
+            }
+            catch (error) {
+                console.log('the error is', error);
+            }
+        })
+
+        app.delete('/addTask/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id) }
+            const result = await taskCollection.deleteOne(query);
             res.send(result)
         })
+
+        
 
 
 
@@ -89,7 +116,7 @@ async function run() {
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
     } finally {
         // Ensures that the client will close when you finish/error
-        
+
     }
 }
 run().catch(console.dir);
