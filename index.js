@@ -31,6 +31,7 @@ async function run() {
         // Connect the client to the server	(optional starting in v4.7)
         await client.connect();
         const taskCollection = client.db('task').collection('addTask')
+        const userCollection =client.db("task").collection('users')
 
 
         app.get('/addTask', async (req, res) => {
@@ -98,6 +99,15 @@ async function run() {
             const id = req.params.id;
             const query = { _id: new ObjectId(id) }
             const result = await taskCollection.deleteOne(query);
+            res.send(result)
+        })
+
+
+        // user related APIs
+        app.post('/users',async(req,res)=>{
+            const userProfile =req.body;
+            console.log(userProfile)
+            const result =await userCollection.insertOne(userProfile)
             res.send(result)
         })
 
